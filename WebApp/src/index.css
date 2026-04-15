@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+@theme {
+  --color-wf-blue: #4353FF;
+  --color-wf-blue-light: #5B6AFF;
+  --color-wf-purple: #7B61FF;
+  --color-wf-dark: #141625;
+  --color-wf-surface: #1C1E32;
+  --color-wf-light: #F8F9FC;
+}
