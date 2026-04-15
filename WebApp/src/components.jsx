@@ -2,7 +2,7 @@ import { NavLink, Navigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { Search, LogOut } from "lucide-react";
 import { auth } from "./Firebase/Firebase.js";
-import { signInAnonymously, signOut, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import { GoogleAuthProvider, signInWithPopup, signOut as firebaseSignOut } from "firebase/auth";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "./contexts/authContext";
 
@@ -56,30 +56,23 @@ export function Login() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, login } = useAuth();
 
   // Redirect if already logged in
   if (user) {
     return <Navigate to="/chat" replace />;
   }
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     setError("");
-    setLoading(true);
 
     if (username === "Admin" && password === "Webflow") {
-      try {
-        // Anonymous auth creates a valid Firebase session for the admin shortcut
-        await signInAnonymously(auth);
-        navigate("/chat");
-      } catch {
-        setError("Login failed. Please ensure anonymous auth is enabled in Firebase.");
-      }
+      login();
+      navigate("/chat");
     } else {
       setError("Invalid credentials.");
     }
-    setLoading(false);
   };
 
   const handleGoogleSignIn = async () => {
@@ -91,11 +84,12 @@ export function Login() {
       const email = result.user.email || "";
 
       if (!email.endsWith("@webflow.com")) {
-        await signOut(auth);
+        await firebaseSignOut(auth);
         setError("Access is restricted to @webflow.com email addresses.");
         setLoading(false);
         return;
       }
+      login();
       navigate("/chat");
     } catch {
       setError("Google sign-in failed. Please try again.");
@@ -181,7 +175,7 @@ export function Login() {
               <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
               <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
             </svg>
-            Sign in with Google
+            Sign in with Webflow Email (Gmail)
           </button>
 
           <p className="text-center text-gray-500 text-xs mt-4">
@@ -196,10 +190,12 @@ export function Login() {
 
 export function Logout() {
   const navigate = useNavigate();
+  const { logout } = useAuth();
 
   useEffect(() => {
-    signOut(auth).then(() => navigate("/login"));
-  }, [navigate]);
+    logout();
+    navigate("/login");
+  }, [navigate, logout]);
 
   return (
     <div className="flex items-center justify-center min-h-[60vh]">
