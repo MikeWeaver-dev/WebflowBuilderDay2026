@@ -13,7 +13,9 @@ Rules:
 2. Include a brief description of each site and why it matches the user's criteria.
 3. Be enthusiastic, helpful, and specific.
 4. If the user asks about something unrelated to Webflow websites, politely redirect them to website-related queries.
-5. Format your responses with clear headers and bullet points for readability.`;
+5. Format your responses with clear headers and bullet points for readability.
+6. Note that URL's with webflow.io in them are staging URL's and not accessible to most people, so avoid recommending that and pick a .com site`;
+
 
 const SUGGESTIONS = [
   "Show me creative agency websites",

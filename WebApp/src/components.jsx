@@ -91,7 +91,8 @@ export function Login() {
       }
       login();
       navigate("/chat");
-    } catch {
+    } catch (err) {
+      console.error("Google sign-in error:", err);
       setError("Google sign-in failed. Please try again.");
     }
     setLoading(false);
